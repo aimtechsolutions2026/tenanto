@@ -1,6 +1,5 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
 import { User, Property, Unit, Tenancy, RentRecord } from '../models/index.js';
 
 dotenv.config();
@@ -28,25 +27,21 @@ const seedDatabase = async () => {
     await Tenancy.deleteMany({});
     await RentRecord.deleteMany({});
 
-    // Create landlord
-    const landlordPassword = await bcrypt.hash('landlord123', 12);
+    // Create landlord (password is hashed by User pre-save hook)
     const landlord = await User.create({
       name: 'John Smith',
       email: 'john@example.com',
       mobile: '9999999999',
-      password: landlordPassword,
+      password: 'landlord123',
       role: 'landlord',
     });
 
     // Create tenants
-    const tenant1Password = await bcrypt.hash('tenant123', 12);
-    const tenant2Password = await bcrypt.hash('tenant123', 12);
-
     const tenant1 = await User.create({
       name: 'Alice Johnson',
       email: 'alice@example.com',
       mobile: '8888888888',
-      password: tenant1Password,
+      password: 'tenant123',
       role: 'tenant',
       landlordId: landlord._id,
     });
@@ -55,7 +50,7 @@ const seedDatabase = async () => {
       name: 'Bob Williams',
       email: 'bob@example.com',
       mobile: '7777777777',
-      password: tenant2Password,
+      password: 'tenant123',
       role: 'tenant',
       landlordId: landlord._id,
     });

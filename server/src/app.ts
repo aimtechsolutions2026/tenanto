@@ -12,10 +12,21 @@ import { config } from './config/index.js';
 
 const app = express();
 
+// Trust reverse proxy (Render) for accurate client IPs in rate limiting
+app.set('trust proxy', 1);
+
 // Middleware stack
 app.use(cors({
-  origin: ['https://tenanto-web.vercel.app', 'http://localhost:5173'],
-  credentials: true,
+  origin: (origin, callback) => {
+    // Allow requests with no origin (e.g., curl, server-to-server, mobile apps)
+    if (!origin) return callback(null, true);
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    if (config.cors.origins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: config.cors.credentials,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
 }));

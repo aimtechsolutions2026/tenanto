@@ -77,12 +77,17 @@ export const register = async (req: AuthRequest, res: Response): Promise<void> =
   const data = registerSchema.parse(req.body);
 
   // Check if user already exists
-  const existingUser = await User.findOne({
-    $or: [
-      { email: data.email || null },
-      { mobile: data.mobile || null },
-    ],
-  });
+  const orConditions: Array<{ email?: string; mobile?: string }> = [];
+  if (data.email) {
+    orConditions.push({ email: data.email.toLowerCase() });
+  }
+  if (data.mobile) {
+    orConditions.push({ mobile: data.mobile });
+  }
+
+  const existingUser = orConditions.length > 0
+    ? await User.findOne({ $or: orConditions })
+    : null;
 
   if (existingUser) {
     throw new AppError('User with this email or mobile already exists', 409);
@@ -303,11 +308,20 @@ export const updatePreferences = async (req: AuthRequest, res: Response): Promis
     animations: z.boolean().optional(),
   });
 
-  const data = schema.parse(req.body);
+  const rawPreferences =
+    req.body && typeof req.body.preferences === 'object' && req.body.preferences !== null
+      ? req.body.preferences
+      : req.body;
+  const data = schema.parse(rawPreferences);
+
+  const currentPrefs =
+    typeof (req.user.preferences as any)?.toObject === 'function'
+      ? (req.user.preferences as any).toObject()
+      : req.user.preferences || {};
 
   const user = await User.findByIdAndUpdate(
     req.user._id,
-    { $set: { preferences: { ...req.user.preferences, ...data } } },
+    { $set: { preferences: { ...currentPrefs, ...data } } },
     { new: true }
   );
 

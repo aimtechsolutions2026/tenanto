@@ -9,7 +9,8 @@ import {
   deleteUnit,
 } from '../controllers/unitController.js';
 import { protect } from '../middleware/auth.js';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -64,10 +65,10 @@ const updateUnitSchema = z.object({
 router.use(protect);
 
 // Public routes for landlords
-router.get('/', validateQuery(unitQuerySchema), getUnits);
-router.get('/:id', validateParams(unitIdSchema), getUnit);
-router.post('/', validateBody(createUnitSchema), createUnit);
-router.patch('/:id', validateParams(unitIdSchema), validateBody(updateUnitSchema), updateUnit);
-router.delete('/:id', validateParams(unitIdSchema), deleteUnit);
+router.get('/', validateQuery(unitQuerySchema), asyncHandler(getUnits));
+router.get('/:id', validateParams(unitIdSchema), asyncHandler(getUnit));
+router.post('/', validateBody(createUnitSchema), asyncHandler(createUnit));
+router.patch('/:id', validateParams(unitIdSchema), validateBody(updateUnitSchema), asyncHandler(updateUnit));
+router.delete('/:id', validateParams(unitIdSchema), asyncHandler(deleteUnit));
 
 export default router;

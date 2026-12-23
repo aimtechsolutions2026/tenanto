@@ -37,7 +37,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const userData = await api.get<User>('/auth/me');
+      const response = await api.get<User | { success: boolean; data: User }>('/auth/me');
+      const userData = 'data' in response ? response.data : response;
       setUser(userData);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
@@ -56,10 +57,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (emailOrMobile: string, password: string, role: 'landlord' | 'tenant') => {
     try {
-      const response = await api.post<{ user: User; accessToken: string; refreshToken: string }>(
+      const rawResponse = await api.post<
+        | { user: User; accessToken: string; refreshToken: string }
+        | { success: boolean; data: { user: User; accessToken: string; refreshToken: string } }
+      >(
         '/auth/login',
         { emailOrMobile, password, role }
       );
+      const response = 'data' in rawResponse ? rawResponse.data : rawResponse;
 
       localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, response.accessToken);
       localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, response.refreshToken);
@@ -75,10 +80,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (data: RegisterData) => {
     try {
-      const response = await api.post<{ user: User; accessToken: string; refreshToken: string }>(
+      const rawResponse = await api.post<
+        | { user: User; accessToken: string; refreshToken: string }
+        | { success: boolean; data: { user: User; accessToken: string; refreshToken: string } }
+      >(
         '/auth/landlord/register',
         data
       );
+      const response = 'data' in rawResponse ? rawResponse.data : rawResponse;
 
       localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, response.accessToken);
       localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, response.refreshToken);

@@ -14,6 +14,7 @@ import {
 } from '../controllers/documentController.js';
 import { protect } from '../middleware/auth.js';
 import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -57,14 +58,14 @@ const updateDocumentSchema = z.object({
 router.use(protect);
 
 // Public routes for landlords
-router.get('/', validateQuery(documentQuerySchema), getDocuments);
-router.get('/by-context/:propertyId/:unitId', validateParams(documentContextParamsSchema), getDocumentsByContext);
-router.get('/tenant/:tenantId', validateParams(tenantIdDocSchema), getDocumentsForTenant);
-router.get('/:id', validateParams(documentIdSchema), getDocument);
-router.get('/:id/download', validateParams(documentIdSchema), downloadDocument);
-router.post('/upload', uploadDocument);
-router.post('/receipt/:recordId', validateParams(rentRecordIdSchema), generateRentReceipt);
-router.patch('/:id', validateParams(documentIdSchema), validateBody(updateDocumentSchema), updateDocument);
-router.delete('/:id', validateParams(documentIdSchema), deleteDocument);
+router.get('/', validateQuery(documentQuerySchema), asyncHandler(getDocuments));
+router.get('/by-context/:propertyId/:unitId', validateParams(documentContextParamsSchema), asyncHandler(getDocumentsByContext));
+router.get('/tenant/:tenantId', validateParams(tenantIdDocSchema), asyncHandler(getDocumentsForTenant));
+router.get('/:id', validateParams(documentIdSchema), asyncHandler(getDocument));
+router.get('/:id/download', validateParams(documentIdSchema), asyncHandler(downloadDocument));
+router.post('/upload', asyncHandler(uploadDocument));
+router.post('/receipt/:recordId', validateParams(rentRecordIdSchema), asyncHandler(generateRentReceipt));
+router.patch('/:id', validateParams(documentIdSchema), validateBody(updateDocumentSchema), asyncHandler(updateDocument));
+router.delete('/:id', validateParams(documentIdSchema), asyncHandler(deleteDocument));
 
 export default router;

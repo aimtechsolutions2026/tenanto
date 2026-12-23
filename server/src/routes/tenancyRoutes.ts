@@ -12,7 +12,8 @@ import {
   getTenancyHistory,
 } from '../controllers/tenancyController.js';
 import { protect } from '../middleware/auth.js';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -66,13 +67,13 @@ const endTenancySchema = z.object({
 router.use(protect);
 
 // Public routes for landlords
-router.get('/', validateQuery(tenancyQuerySchema), getTenancies);
-router.get('/history', validateQuery(tenancyHistoryQuerySchema), getTenancyHistory);
-router.get('/active', getActiveTenancy);
-router.get('/:id', validateParams(tenancyIdSchema), getTenancy);
-router.post('/', validateBody(createTenancySchema), createTenancy);
-router.patch('/:id', validateParams(tenancyIdSchema), validateBody(updateTenancySchema), updateTenancy);
-router.patch('/:id/end', validateParams(tenancyIdSchema), validateBody(endTenancySchema), endTenancy);
-router.delete('/:id', validateParams(tenancyIdSchema), deleteTenancy);
+router.get('/', validateQuery(tenancyQuerySchema), asyncHandler(getTenancies));
+router.get('/history', validateQuery(tenancyHistoryQuerySchema), asyncHandler(getTenancyHistory));
+router.get('/active', asyncHandler(getActiveTenancy));
+router.get('/:id', validateParams(tenancyIdSchema), asyncHandler(getTenancy));
+router.post('/', validateBody(createTenancySchema), asyncHandler(createTenancy));
+router.patch('/:id', validateParams(tenancyIdSchema), validateBody(updateTenancySchema), asyncHandler(updateTenancy));
+router.patch('/:id/end', validateParams(tenancyIdSchema), validateBody(endTenancySchema), asyncHandler(endTenancy));
+router.delete('/:id', validateParams(tenancyIdSchema), asyncHandler(deleteTenancy));
 
 export default router;

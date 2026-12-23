@@ -10,7 +10,8 @@ import {
   getPropertyStats,
 } from '../controllers/propertyController.js';
 import { protect } from '../middleware/auth.js';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -57,11 +58,11 @@ const updatePropertySchema = z.object({
 router.use(protect);
 
 // Public routes for landlords
-router.get('/', validateQuery(propertyQuerySchema), getProperties);
-router.get('/stats', getPropertyStats);
-router.get('/:id', validateParams(propertyIdSchema), getProperty);
-router.post('/', validateBody(createPropertySchema), createProperty);
-router.patch('/:id', validateParams(propertyIdSchema), validateBody(updatePropertySchema), updateProperty);
-router.delete('/:id', validateParams(propertyIdSchema), deleteProperty);
+router.get('/', validateQuery(propertyQuerySchema), asyncHandler(getProperties));
+router.get('/:id/stats', validateParams(propertyIdSchema), asyncHandler(getPropertyStats));
+router.get('/:id', validateParams(propertyIdSchema), asyncHandler(getProperty));
+router.post('/', validateBody(createPropertySchema), asyncHandler(createProperty));
+router.patch('/:id', validateParams(propertyIdSchema), validateBody(updatePropertySchema), asyncHandler(updateProperty));
+router.delete('/:id', validateParams(propertyIdSchema), asyncHandler(deleteProperty));
 
 export default router;

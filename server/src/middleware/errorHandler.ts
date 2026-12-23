@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError.js';
 import { config } from '../config/index.js';
 
@@ -20,6 +21,17 @@ export const errorHandler = (
       success: false,
       message: err.message,
       ...(err.details && { details: err.details }),
+    });
+    return;
+  }
+
+  // Zod validation error
+  if (err instanceof ZodError || err.name === 'ZodError') {
+    const zodErr = err as ZodError;
+    const messages = zodErr.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ');
+    res.status(400).json({
+      success: false,
+      message: messages || 'Validation failed',
     });
     return;
   }

@@ -11,14 +11,15 @@ import {
   updatePreferences,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
-import { validate, validateQuery, validateBody } from '../middleware/validation.js';
+import { validateBody } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(50, 'Name cannot exceed 50 characters'),
-  email: z.string().email('Please provide a valid email').optional(),
-  mobile: z.string().min(10, 'Please provide a valid mobile number').max(15, 'Mobile number too long').optional(),
+  email: z.string().email('Please provide a valid email').optional().or(z.literal('')),
+  mobile: z.string().min(10, 'Please provide a valid mobile number').max(15, 'Mobile number too long').optional().or(z.literal('')),
   password: z.string().min(8, 'Password must be at least 8 characters'),
   role: z.enum(['landlord', 'tenant']),
 }).refine(data => data.email || data.mobile, {
@@ -73,16 +74,16 @@ const updatePreferencesSchema = z.object({
 });
 
 // Public routes
-router.post('/register', validateBody(registerSchema), register);
-router.post('/landlord/register', validateBody(registerSchema), register);
-router.post('/login', validateBody(loginSchema), login);
-router.post('/refresh', validateBody(refreshSchema), refresh);
-router.post('/logout', logout);
+router.post('/register', validateBody(registerSchema), asyncHandler(register));
+router.post('/landlord/register', validateBody(registerSchema), asyncHandler(register));
+router.post('/login', validateBody(loginSchema), asyncHandler(login));
+router.post('/refresh', validateBody(refreshSchema), asyncHandler(refresh));
+router.post('/logout', asyncHandler(logout));
 
 // Protected routes
-router.get('/me', protect, getMe);
-router.patch('/profile', protect, validateBody(updateProfileSchema), updateProfile);
-router.patch('/password', protect, validateBody(updatePasswordSchema), updatePassword);
-router.patch('/preferences', protect, validateBody(updatePreferencesSchema), updatePreferences);
+router.get('/me', protect, asyncHandler(getMe));
+router.patch('/profile', protect, validateBody(updateProfileSchema), asyncHandler(updateProfile));
+router.patch('/password', protect, validateBody(updatePasswordSchema), asyncHandler(updatePassword));
+router.patch('/preferences', protect, validateBody(updatePreferencesSchema), asyncHandler(updatePreferences));
 
 export default router;

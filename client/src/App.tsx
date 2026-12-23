@@ -44,14 +44,14 @@ function ProtectedRoute({
 }
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return <LoadingScreen />;
   }
 
-  if (isAuthenticated) {
-    return <Navigate to="/landlord" replace />;
+  if (isAuthenticated && user) {
+    return <Navigate to={user.role === 'landlord' ? '/landlord' : '/tenant'} replace />;
   }
 
   return <>{children}</>;

@@ -12,7 +12,8 @@ import {
   getTenantById,
 } from '../controllers/tenantController.js';
 import { protect } from '../middleware/auth.js';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -57,16 +58,16 @@ const updatePasswordSchema = z.object({
 // Apply auth to all routes
 router.use(protect);
 
-// Public routes for landlords (view tenant details)
-router.get('/:id', validateParams(tenantIdSchema), getTenantById);
+// Tenant routes (self-service) - must come before /:id so static paths are not shadowed
+router.get('/dashboard', asyncHandler(getTenantDashboard));
+router.get('/properties', asyncHandler(getTenantProperties));
+router.get('/rent', validateQuery(tenantRentQuerySchema), asyncHandler(getTenantRentHistory));
+router.get('/documents', asyncHandler(getTenantDocuments));
+router.get('/profile', asyncHandler(getTenantProfile));
+router.patch('/profile', validateBody(updateTenantProfileSchema), asyncHandler(updateTenantProfile));
+router.patch('/password', validateBody(updatePasswordSchema), asyncHandler(updateTenantPassword));
 
-// Tenant routes (self-service)
-router.get('/dashboard', getTenantDashboard);
-router.get('/properties', getTenantProperties);
-router.get('/rent', validateQuery(tenantRentQuerySchema), getTenantRentHistory);
-router.get('/documents', getTenantDocuments);
-router.get('/profile', getTenantProfile);
-router.patch('/profile', validateBody(updateTenantProfileSchema), updateTenantProfile);
-router.patch('/password', validateBody(updatePasswordSchema), updateTenantPassword);
+// Route for landlords (view tenant details)
+router.get('/:id', validateParams(tenantIdSchema), asyncHandler(getTenantById));
 
 export default router;

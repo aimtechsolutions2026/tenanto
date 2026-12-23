@@ -12,7 +12,8 @@ import {
   markOverduePayments,
 } from '../controllers/rentController.js';
 import { protect } from '../middleware/auth.js';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -60,13 +61,13 @@ const bulkUpdateSchema = z.object({
 router.use(protect);
 
 // Public routes for landlords
-router.get('/', validateQuery(rentQuerySchema), getRentRecords);
-router.get('/summary', getRentSummary);
-router.get('/upcoming', getUpcomingPayments);
-router.get('/overdue', getOverduePayments);
-router.patch('/mark-overdue', markOverduePayments);
-router.get('/:id', validateParams(rentIdSchema), getRentRecord);
-router.patch('/:id', validateParams(rentIdSchema), validateBody(updateRentRecordSchema), updateRentRecord);
-router.patch('/bulk', validateBody(bulkUpdateSchema), bulkUpdateRentRecords);
+router.get('/', validateQuery(rentQuerySchema), asyncHandler(getRentRecords));
+router.get('/summary', asyncHandler(getRentSummary));
+router.get('/upcoming', asyncHandler(getUpcomingPayments));
+router.get('/overdue', asyncHandler(getOverduePayments));
+router.patch('/mark-overdue', asyncHandler(markOverduePayments));
+router.patch('/bulk', validateBody(bulkUpdateSchema), asyncHandler(bulkUpdateRentRecords));
+router.get('/:id', validateParams(rentIdSchema), asyncHandler(getRentRecord));
+router.patch('/:id', validateParams(rentIdSchema), validateBody(updateRentRecordSchema), asyncHandler(updateRentRecord));
 
 export default router;

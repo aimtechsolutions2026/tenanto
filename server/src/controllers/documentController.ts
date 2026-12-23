@@ -288,7 +288,7 @@ export const getDocumentsForTenant = async (req: AuthRequest, res: Response): Pr
   if (!tenant) throw new NotFoundError('Tenant not found');
 
   // Find tenancies for this tenant
-  const { Tenancy } = await import('../models/Tenancy');
+  const { Tenancy } = await import('../models/Tenancy.js');
   const tenancies = await Tenancy.find({ tenantId: new mongoose.Types.ObjectId(tenantId) }).select('_id');
 
   const tenancyIds = tenancies.map((t: any) => t._id);

@@ -233,7 +233,7 @@ export const updateTenantPassword = async (req: AuthRequest, res: Response): Pro
   const tenantId = req.userId;
   const { currentPassword, newPassword } = req.body;
 
-  const tenant = await User.findById(tenantId);
+  const tenant = await User.findById(tenantId).select('+password');
   if (!tenant) throw new NotFoundError('Tenant not found');
 
   const isValid = await tenant.comparePassword(currentPassword);

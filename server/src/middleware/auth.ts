@@ -35,7 +35,7 @@ export const authenticate = async (
 
     const decoded = jwt.verify(token, config.jwt.secret) as { id: string };
 
-    const user = await User.findById(decoded.id).select('+password');
+    const user = await User.findById(decoded.id);
 
     if (!user) {
       res.status(401).json({ success: false, message: 'User not found' });

@@ -13,7 +13,7 @@ export const config = {
   cors: {
     origins: (process.env.CORS_ORIGIN || 'http://localhost:5173')
       .split(',')
-      .map((o) => o.trim())
+      .map((o) => o.trim().replace(/\/+$/, ''))
       .filter(Boolean),
     credentials: true,
   },
