@@ -14,15 +14,10 @@ const app = express();
 
 // Middleware stack
 app.use(cors({
-  origin: (origin, callback) => {
-    // Allow requests with no origin, localhost, or vercel apps
-    if (!origin || origin.includes('localhost') || origin.includes('vercel.app') || config.cors.origins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(null, true); // Allow all in production to prevent 502/CORS blocks during testing
-    }
-  },
-  credentials: config.cors.credentials,
+  origin: ['https://tenanto-web.vercel.app', 'http://localhost:5173'],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
 }));
 
 app.use(helmet({
