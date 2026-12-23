@@ -11,6 +11,8 @@ services:
         value: production
       - key: PORT
         value: 10000
+      - key: CORS_ORIGIN
+        value: https://tenanto-web.vercel.app
       - fromGroup: tenanto-secrets
     healthCheckPath: /api/v1/health
     autoDeploy: true
