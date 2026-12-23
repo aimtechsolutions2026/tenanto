@@ -59,7 +59,10 @@ export function TenantProfilePage() {
   });
 
   const updateProfileMutation = useMutation({
-    mutationFn: (data: ProfileForm) => api.patch<User>('/users/profile', data),
+    mutationFn: async (data: ProfileForm) => {
+      const res = await api.patch<User | { data: User }>('/users/profile', data);
+      return 'data' in res ? res.data : res;
+    },
     onSuccess: (updatedUser) => {
       updateUser(updatedUser);
       toast.success('Profile updated successfully');

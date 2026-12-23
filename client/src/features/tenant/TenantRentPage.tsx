@@ -23,17 +23,23 @@ export function TenantRentPage() {
 
   const { data: payments, isLoading } = useQuery({
     queryKey: ['tenant-rent-payments', statusFilter, sortOrder],
-    queryFn: () => api.get<RentRecord[]>('/tenant/rent', {
-      params: {
-        status: statusFilter !== 'all' ? statusFilter : undefined,
-        sort: sortOrder === 'desc' ? '-dueDate' : 'dueDate',
-      },
-    }),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/rent', {
+        params: {
+          status: statusFilter !== 'all' ? statusFilter : undefined,
+          sort: sortOrder === 'desc' ? '-dueDate' : 'dueDate',
+        },
+      });
+      return (Array.isArray(res) ? res : res?.data || []) as RentRecord[];
+    },
   });
 
   const { data: summary } = useQuery({
     queryKey: ['tenant-rent-summary'],
-    queryFn: () => api.get('/tenant/rent/summary'),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/rent/summary');
+      return res && 'data' in res ? res.data : res;
+    },
   });
 
   const paidThisMonth = payments?.filter(p => p.status === 'paid' && new Date(p.paidDate!).getMonth() === new Date().getMonth()).length || 0;

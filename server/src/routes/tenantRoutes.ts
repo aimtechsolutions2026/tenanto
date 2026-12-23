@@ -4,6 +4,11 @@ import mongoose from 'mongoose';
 import {
   getTenantDashboard,
   getTenantProperties,
+  getTenantCurrentTenancy,
+  getTenantProperty,
+  getTenantUnit,
+  getTenantUpcomingRent,
+  getTenantRentSummary,
   getTenantRentHistory,
   getTenantDocuments,
   getTenantProfile,
@@ -23,7 +28,9 @@ const tenantIdSchema = z.object({
 
 const tenantRentQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
+  limit: z.coerce.number().min(1).max(100).default(50),
+  status: z.enum(['all', 'pending', 'paid', 'overdue', 'partial', 'waived']).optional(),
+  sort: z.string().optional(),
 });
 
 const updateTenantProfileSchema = z.object({
@@ -60,7 +67,12 @@ router.use(protect);
 
 // Tenant routes (self-service) - must come before /:id so static paths are not shadowed
 router.get('/dashboard', asyncHandler(getTenantDashboard));
+router.get('/tenancy/current', asyncHandler(getTenantCurrentTenancy));
+router.get('/property', asyncHandler(getTenantProperty));
+router.get('/unit', asyncHandler(getTenantUnit));
 router.get('/properties', asyncHandler(getTenantProperties));
+router.get('/rent/upcoming', asyncHandler(getTenantUpcomingRent));
+router.get('/rent/summary', asyncHandler(getTenantRentSummary));
 router.get('/rent', validateQuery(tenantRentQuerySchema), asyncHandler(getTenantRentHistory));
 router.get('/documents', asyncHandler(getTenantDocuments));
 router.get('/profile', asyncHandler(getTenantProfile));

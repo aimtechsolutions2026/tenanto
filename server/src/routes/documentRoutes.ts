@@ -20,8 +20,9 @@ const router = Router();
 
 const documentQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
-  category: z.enum(['lease', 'agreement', 'receipt', 'notice', 'correspondence', 'maintenance', 'other']).optional(),
+  limit: z.coerce.number().min(1).max(100).default(50),
+  category: z.enum(['all', 'lease', 'agreement', 'receipt', 'notice', 'correspondence', 'maintenance', 'other']).optional(),
+  visibility: z.enum(['all', 'landlord_only', 'shared_with_tenant']).optional(),
   propertyId: z.string().optional(),
   unitId: z.string().optional(),
   tenancyId: z.string().optional(),

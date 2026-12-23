@@ -21,18 +21,27 @@ import { cn } from '@/lib/utils';
 export function TenantPropertyPage() {
   const { data: tenancy } = useQuery({
     queryKey: ['tenant-current-tenancy'],
-    queryFn: () => api.get<Tenancy>('/tenant/tenancy/current'),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/tenancy/current');
+      return (res && 'data' in res ? res.data : res) as Tenancy | null;
+    },
   });
 
   const { data: property } = useQuery({
     queryKey: ['tenant-property'],
-    queryFn: () => api.get<Property>('/tenant/property'),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/property');
+      return (res && 'data' in res ? res.data : res) as Property | null;
+    },
     enabled: !!tenancy?.propertyId,
   });
 
   const { data: unit } = useQuery({
     queryKey: ['tenant-unit'],
-    queryFn: () => api.get<Unit>('/tenant/unit'),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/unit');
+      return (res && 'data' in res ? res.data : res) as Unit | null;
+    },
     enabled: !!tenancy?.unitId,
   });
 

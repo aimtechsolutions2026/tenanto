@@ -13,6 +13,7 @@ import {
   Plus,
   Home,
   ArrowRight,
+  FileText,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -196,7 +197,7 @@ export function LandlordDashboard() {
                 </div>
                 <div>
                   <p className="font-medium text-primary-text">Paid</p>
-                  <p className="text-sm text-secondary-text">{s.paidThisMonth} records</p>
+                  <p className="text-sm text-secondary-text">{(s as any).paidThisMonthCount ?? 0} records</p>
                 </div>
               </div>
               <p className="text-lg font-semibold text-success">{formatCurrency(s.paidThisMonth)}</p>
@@ -208,7 +209,7 @@ export function LandlordDashboard() {
                 </div>
                 <div>
                   <p className="font-medium text-primary-text">Pending</p>
-                  <p className="text-sm text-secondary-text">{s.pendingThisMonth} records</p>
+                  <p className="text-sm text-secondary-text">{(s as any).pendingThisMonthCount ?? 0} records</p>
                 </div>
               </div>
               <p className="text-lg font-semibold text-warning">{formatCurrency(s.pendingThisMonth)}</p>
@@ -220,7 +221,7 @@ export function LandlordDashboard() {
                 </div>
                 <div>
                   <p className="font-medium text-primary-text">Overdue</p>
-                  <p className="text-sm text-secondary-text">{s.overdueThisMonth} records</p>
+                  <p className="text-sm text-secondary-text">{(s as any).overdueThisMonthCount ?? 0} records</p>
                 </div>
               </div>
               <p className="text-lg font-semibold text-danger">{formatCurrency(s.overdueThisMonth)}</p>

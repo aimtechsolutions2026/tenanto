@@ -19,14 +19,41 @@ const updateRentRecordSchema = z.object({
   lateFee: z.number().min(0).optional(),
 });
 
+const formatRentRecord = (doc: any) => {
+  const obj = typeof doc.toObject === 'function' ? doc.toObject({ virtuals: true }) : doc;
+  const property = obj.propertyId && typeof obj.propertyId === 'object' ? { ...obj.propertyId, id: String(obj.propertyId._id || obj.propertyId.id) } : undefined;
+  const unit = obj.unitId && typeof obj.unitId === 'object' ? { ...obj.unitId, id: String(obj.unitId._id || obj.unitId.id) } : undefined;
+  const tenant = obj.tenantId && typeof obj.tenantId === 'object' ? { ...obj.tenantId, id: String(obj.tenantId._id || obj.tenantId.id) } : undefined;
+  const tenancyObj = obj.tenancyId && typeof obj.tenancyId === 'object' ? obj.tenancyId : {};
+
+  return {
+    ...obj,
+    id: String(obj._id || obj.id),
+    billingMonth: obj.period,
+    amountDue: obj.amount,
+    amountPaid: obj.paidAmount ?? 0,
+    paymentDate: obj.paidDate,
+    remarks: obj.notes,
+    tenancy: {
+      ...tenancyObj,
+      id: tenancyObj._id ? String(tenancyObj._id) : String(obj.tenancyId || ''),
+      property,
+      unit,
+      tenant,
+    },
+  };
+};
+
 const querySchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
+  limit: z.coerce.number().min(1).max(100).default(50),
   propertyId: z.string().optional(),
   unitId: z.string().optional(),
   tenantId: z.string().optional(),
   tenancyId: z.string().optional(),
-  status: z.enum(['pending', 'paid', 'overdue', 'partial', 'waived']).optional(),
+  month: z.string().optional(),
+  search: z.string().optional(),
+  status: z.enum(['all', 'pending', 'paid', 'overdue', 'partial', 'waived']).optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   sort: z.string().optional(),
@@ -45,14 +72,15 @@ const bulkUpdateSchema = z.object({
 });
 
 export const getRentRecords = async (req: AuthRequest, res: Response): Promise<void> => {
-  const { page, limit, propertyId, unitId, tenantId, tenancyId, status, startDate, endDate, sort } = querySchema.parse(req.query);
+  const { page, limit, propertyId, unitId, tenantId, tenancyId, month, status, startDate, endDate, sort } = querySchema.parse(req.query);
 
   const filter: any = { landlordId: req.userId };
-  if (propertyId) filter.propertyId = new mongoose.Types.ObjectId(propertyId);
-  if (unitId) filter.unitId = new mongoose.Types.ObjectId(unitId);
-  if (tenantId) filter.tenantId = new mongoose.Types.ObjectId(tenantId);
-  if (tenancyId) filter.tenancyId = new mongoose.Types.ObjectId(tenancyId);
-  if (status) filter.status = status;
+  if (propertyId && mongoose.Types.ObjectId.isValid(propertyId)) filter.propertyId = new mongoose.Types.ObjectId(propertyId);
+  if (unitId && mongoose.Types.ObjectId.isValid(unitId)) filter.unitId = new mongoose.Types.ObjectId(unitId);
+  if (tenantId && mongoose.Types.ObjectId.isValid(tenantId)) filter.tenantId = new mongoose.Types.ObjectId(tenantId);
+  if (tenancyId && mongoose.Types.ObjectId.isValid(tenancyId)) filter.tenancyId = new mongoose.Types.ObjectId(tenancyId);
+  if (month) filter.period = month;
+  if (status && status !== 'all') filter.status = status;
   if (startDate || endDate) {
     filter.dueDate = {};
     if (startDate) filter.dueDate.$gte = new Date(startDate);
@@ -77,7 +105,8 @@ export const getRentRecords = async (req: AuthRequest, res: Response): Promise<v
 
   res.json({
     success: true,
-    data: records,
+    data: records.map(formatRentRecord),
+    total,
     pagination: {
       page,
       limit,

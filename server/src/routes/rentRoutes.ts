@@ -19,12 +19,14 @@ const router = Router();
 
 const rentQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
+  limit: z.coerce.number().min(1).max(100).default(50),
   propertyId: z.string().optional(),
   unitId: z.string().optional(),
   tenantId: z.string().optional(),
   tenancyId: z.string().optional(),
-  status: z.enum(['pending', 'paid', 'overdue', 'partial', 'waived']).optional(),
+  month: z.string().optional(),
+  search: z.string().optional(),
+  status: z.enum(['all', 'pending', 'paid', 'overdue', 'partial', 'waived']).optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   sort: z.string().optional(),

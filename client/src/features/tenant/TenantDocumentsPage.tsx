@@ -36,13 +36,16 @@ export function TenantDocumentsPage() {
 
   const { data: documents, isLoading } = useQuery({
     queryKey: ['tenant-documents', searchQuery, categoryFilter, sortOrder],
-    queryFn: () => api.get<Document[]>('/tenant/documents', {
-      params: {
-        search: searchQuery || undefined,
-        category: categoryFilter !== 'all' ? categoryFilter : undefined,
-        sort: sortOrder === 'desc' ? '-createdAt' : 'createdAt',
-      },
-    }),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/documents', {
+        params: {
+          search: searchQuery || undefined,
+          category: categoryFilter !== 'all' ? categoryFilter : undefined,
+          sort: sortOrder === 'desc' ? '-createdAt' : 'createdAt',
+        },
+      });
+      return (Array.isArray(res) ? res : res?.data || []) as Document[];
+    },
   });
 
   const filteredDocuments = documents || [];

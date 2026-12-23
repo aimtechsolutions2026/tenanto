@@ -24,10 +24,24 @@ const createDocumentSchema = z.object({
   tags: z.array(z.string()).optional(),
 });
 
+const formatDocument = (doc: any) => {
+  const obj = typeof doc.toObject === 'function' ? doc.toObject({ virtuals: true }) : doc;
+  const visibleTo: string[] = Array.isArray(obj.visibleTo) ? obj.visibleTo : [];
+  return {
+    ...obj,
+    id: String(obj._id || obj.id),
+    originalName: obj.name,
+    url: obj.fileUrl,
+    size: obj.fileSize,
+    visibility: visibleTo.includes('tenant') ? 'shared_with_tenant' : 'landlord_only',
+  };
+};
+
 const querySchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
-  category: z.enum(documentCategoryEnum).optional(),
+  limit: z.coerce.number().min(1).max(100).default(50),
+  category: z.enum(['all', ...documentCategoryEnum]).optional(),
+  visibility: z.enum(['all', 'landlord_only', 'shared_with_tenant']).optional(),
   propertyId: z.string().optional(),
   unitId: z.string().optional(),
   tenancyId: z.string().optional(),
@@ -59,13 +73,15 @@ const bufferToStream = (buffer: Buffer): Readable => {
 };
 
 export const getDocuments = async (req: AuthRequest, res: Response): Promise<void> => {
-  const { page, limit, category, propertyId, unitId, tenancyId, search, isArchived } = querySchema.parse(req.query);
+  const { page, limit, category, visibility, propertyId, unitId, tenancyId, search, isArchived } = querySchema.parse(req.query);
 
   const filter: any = { uploadedBy: req.userId };
-  if (category) filter.category = category;
-  if (propertyId) filter.propertyId = new mongoose.Types.ObjectId(propertyId);
-  if (unitId) filter.unitId = new mongoose.Types.ObjectId(unitId);
-  if (tenancyId) filter.tenancyId = new mongoose.Types.ObjectId(tenancyId);
+  if (category && category !== 'all') filter.category = category;
+  if (visibility === 'shared_with_tenant') filter.visibleTo = 'tenant';
+  if (visibility === 'landlord_only') filter.visibleTo = { $ne: 'tenant' };
+  if (propertyId && mongoose.Types.ObjectId.isValid(propertyId)) filter.propertyId = new mongoose.Types.ObjectId(propertyId);
+  if (unitId && mongoose.Types.ObjectId.isValid(unitId)) filter.unitId = new mongoose.Types.ObjectId(unitId);
+  if (tenancyId && mongoose.Types.ObjectId.isValid(tenancyId)) filter.tenancyId = new mongoose.Types.ObjectId(tenancyId);
   if (isArchived !== undefined) filter.isArchived = isArchived;
   if (search) {
     filter.$or = [
@@ -90,7 +106,8 @@ export const getDocuments = async (req: AuthRequest, res: Response): Promise<voi
 
   res.json({
     success: true,
-    data: documents,
+    data: documents.map(formatDocument),
+    total,
     pagination: {
       page,
       limit,

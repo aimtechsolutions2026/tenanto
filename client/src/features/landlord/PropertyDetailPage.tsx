@@ -24,7 +24,6 @@ import { NavLink } from 'react-router-dom';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { CardSkeleton } from '@/components/ui/LoadingScreen';
-import { PROPERTY_TYPE_ICONS, PROPERTY_TYPE_LABELS } from './PropertiesPage';
 
 const PROPERTY_TYPE_ICONS_LOCAL: Record<string, React.ReactNode> = {
   building: <Building className="w-4 h-4" />,
@@ -49,7 +48,10 @@ export function PropertyDetailPage() {
 
   const { data: property, isLoading, error } = useQuery({
     queryKey: ['property', propertyId],
-    queryFn: () => api.get<Property>(`/properties/${propertyId}`),
+    queryFn: async () => {
+      const res = await api.get<Property | { data: Property }>(`/properties/${propertyId}`);
+      return 'data' in res ? res.data : res;
+    },
     enabled: !!propertyId,
   });
 

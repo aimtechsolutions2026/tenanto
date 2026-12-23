@@ -35,23 +35,43 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return data as T;
 }
 
+interface ApiRequestOptions extends RequestInit {
+  params?: Record<string, string | number | boolean | undefined>;
+  isFormData?: boolean;
+}
+
 async function request<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<T> {
   const token = localStorage.getItem('accessToken');
+  const { params, isFormData, ...fetchOptions } = options;
+
+  let url = `${API_BASE_URL}${endpoint}`;
+  if (params) {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== '') {
+        searchParams.set(key, String(value));
+      }
+    });
+    const qs = searchParams.toString();
+    if (qs) {
+      url += `${url.includes('?') ? '&' : '?'}${qs}`;
+    }
+  }
 
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    ...options.headers,
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...fetchOptions.headers,
   };
 
   if (token) {
     (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
+  const response = await fetch(url, {
+    ...fetchOptions,
     headers,
     credentials: 'include',
   });
@@ -60,20 +80,28 @@ async function request<T>(
 }
 
 export const api = {
-  get: <T>(endpoint: string) => request<T>(endpoint, { method: 'GET' }),
-  post: <T>(endpoint: string, body: unknown) => request<T>(endpoint, {
-    method: 'POST',
-    body: JSON.stringify(body),
-  }),
-  patch: <T>(endpoint: string, body: unknown) => request<T>(endpoint, {
-    method: 'PATCH',
-    body: JSON.stringify(body),
-  }),
-  put: <T>(endpoint: string, body: unknown) => request<T>(endpoint, {
-    method: 'PUT',
-    body: JSON.stringify(body),
-  }),
-  delete: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
+  get: <T>(endpoint: string, options?: ApiRequestOptions) =>
+    request<T>(endpoint, { ...options, method: 'GET' }),
+  post: <T>(endpoint: string, body: unknown, options?: ApiRequestOptions) =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'POST',
+      body: options?.isFormData ? (body as BodyInit) : JSON.stringify(body),
+    }),
+  patch: <T>(endpoint: string, body: unknown, options?: ApiRequestOptions) =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'PATCH',
+      body: options?.isFormData ? (body as BodyInit) : JSON.stringify(body),
+    }),
+  put: <T>(endpoint: string, body: unknown, options?: ApiRequestOptions) =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'PUT',
+      body: options?.isFormData ? (body as BodyInit) : JSON.stringify(body),
+    }),
+  delete: <T>(endpoint: string, options?: ApiRequestOptions) =>
+    request<T>(endpoint, { ...options, method: 'DELETE' }),
 };
 
 export { ApiError };

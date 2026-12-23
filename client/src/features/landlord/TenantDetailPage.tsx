@@ -31,7 +31,13 @@ export function TenantDetailPage() {
 
   const { data: tenant, isLoading, error } = useQuery({
     queryKey: ['tenant', tenantId],
-    queryFn: () => api.get<Tenant & { currentTenancy?: Tenancy; tenancies?: Tenancy[] }>(`/tenants/${tenantId}`),
+    queryFn: async () => {
+      const res = await api.get<
+        | (Tenant & { currentTenancy?: Tenancy; tenancies?: Tenancy[] })
+        | { data: Tenant & { currentTenancy?: Tenancy; tenancies?: Tenancy[] } }
+      >(`/tenants/${tenantId}`);
+      return 'data' in res ? res.data : res;
+    },
     enabled: !!tenantId,
   });
 

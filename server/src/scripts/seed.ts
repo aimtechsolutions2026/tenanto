@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import { User, Property, Unit, Tenancy, RentRecord } from '../models/index.js';
+import { User, Property, Unit, Tenancy, RentRecord, Document as DocumentModel } from '../models/index.js';
 
 dotenv.config();
 
@@ -26,6 +26,7 @@ const seedDatabase = async () => {
     await Unit.deleteMany({});
     await Tenancy.deleteMany({});
     await RentRecord.deleteMany({});
+    await DocumentModel.deleteMany({});
 
     // Create landlord (password is hashed by User pre-save hook)
     const landlord = await User.create({
@@ -96,7 +97,8 @@ const seedDatabase = async () => {
       depositAmount: 5000,
       amenities: [],
       images: [],
-      status: 'vacant',
+      status: 'occupied',
+      currentTenantId: tenant1._id,
       landlordId: landlord._id,
       isActive: true,
     });
@@ -132,7 +134,8 @@ const seedDatabase = async () => {
       depositAmount: 8000,
       amenities: [],
       images: [],
-      status: 'vacant',
+      status: 'occupied',
+      currentTenantId: tenant2._id,
       landlordId: landlord._id,
       isActive: true,
     });
@@ -171,12 +174,11 @@ const seedDatabase = async () => {
     const rentRecords: any[] = [];
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-    // Alice's rent records
-    for (let i = 0; i < 12; i++) {
+    // Alice's rent records (current month paid, next month pending, older months mix of paid/overdue)
+    for (let i = -1; i < 6; i++) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 5);
-      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      const status = date > now ? 'pending' : date < thirtyDaysAgo ? 'overdue' : 'paid';
-      const paidAmount = status === 'paid' ? 2500 : status === 'overdue' ? 0 : 2500;
+      const status = i === -1 ? 'pending' : i === 0 ? 'paid' : i === 2 ? 'overdue' : 'paid';
+      const paidAmount = status === 'paid' ? 2500 : 0;
       const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
       rentRecords.push({
@@ -192,15 +194,16 @@ const seedDatabase = async () => {
         paidDate: status === 'paid' ? new Date(date.getFullYear(), date.getMonth(), 3) : undefined,
         status,
         paymentMethod: status === 'paid' ? 'bank_transfer' : undefined,
-        transactionId: status === 'paid' ? `txn_${Date.now()}-${i}` : undefined,
+        transactionId: status === 'paid' ? `txn_a_${Date.now()}-${i + 2}` : undefined,
+        notes: status === 'overdue' ? 'Reminder sent to tenant' : status === 'paid' ? 'Received on time' : 'Upcoming monthly rent',
       });
     }
 
-    // Bob's rent records
-    for (let i = 0; i < 12; i++) {
+    // Bob's rent records (current month pending, next month pending, older months mix of paid/overdue)
+    for (let i = -1; i < 6; i++) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 15);
-      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      const status = date > now ? 'pending' : date < thirtyDaysAgo ? 'overdue' : 'paid';
+      const status = i === -1 ? 'pending' : i === 0 ? 'pending' : i === 1 ? 'overdue' : 'paid';
+      const paidAmount = status === 'paid' ? 4000 : 0;
       const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
       rentRecords.push({
@@ -211,16 +214,75 @@ const seedDatabase = async () => {
         tenancyId: tenancy2._id,
         period,
         amount: 4000,
-        paidAmount: status === 'paid' ? 4000 : 0,
+        paidAmount,
         dueDate: new Date(date.getFullYear(), date.getMonth(), 15),
         paidDate: status === 'paid' ? new Date(date.getFullYear(), date.getMonth(), 13) : undefined,
         status,
         paymentMethod: status === 'paid' ? 'neft' : undefined,
-        transactionId: status === 'paid' ? `txn_${Date.now()}-${i}` : undefined,
+        transactionId: status === 'paid' ? `txn_b_${Date.now()}-${i + 2}` : undefined,
+        notes: status === 'overdue' ? 'Payment delayed' : status === 'paid' ? 'Paid via NEFT' : 'Due this month',
       });
     }
 
     await RentRecord.insertMany(rentRecords);
+
+    // Create demo documents for landlord and tenants
+    await DocumentModel.insertMany([
+      {
+        name: 'Sunset Apartments Lease Agreement - Unit A-101.pdf',
+        category: 'lease',
+        description: 'Signed 12-month residential lease agreement with Alice Johnson',
+        fileUrl: 'https://example.com/docs/sunset-a101-lease.pdf',
+        fileSize: 245760,
+        mimeType: 'application/pdf',
+        propertyId: property1._id,
+        unitId: unit1._id,
+        tenancyId: tenancy1._id,
+        uploadedBy: landlord._id,
+        visibleTo: ['landlord', 'tenant'],
+        tags: ['lease', 'signed', 'a-101'],
+      },
+      {
+        name: 'Rent Receipt - Unit A-101 (Current Month).pdf',
+        category: 'receipt',
+        description: 'Monthly rent payment receipt for Alice Johnson',
+        fileUrl: 'https://example.com/docs/sunset-a101-receipt.pdf',
+        fileSize: 98304,
+        mimeType: 'application/pdf',
+        propertyId: property1._id,
+        unitId: unit1._id,
+        tenancyId: tenancy1._id,
+        uploadedBy: landlord._id,
+        visibleTo: ['landlord', 'tenant'],
+        tags: ['receipt', 'rent'],
+      },
+      {
+        name: 'Riverside House Rental Agreement - Unit B-1.pdf',
+        category: 'agreement',
+        description: 'Rental agreement with Bob Williams',
+        fileUrl: 'https://example.com/docs/riverside-b1-agreement.pdf',
+        fileSize: 312400,
+        mimeType: 'application/pdf',
+        propertyId: property2._id,
+        unitId: unit3._id,
+        tenancyId: tenancy2._id,
+        uploadedBy: landlord._id,
+        visibleTo: ['landlord', 'tenant'],
+        tags: ['agreement', 'b-1'],
+      },
+      {
+        name: 'Sunset Apartments Ownership Deed.pdf',
+        category: 'other',
+        description: 'Property ownership verification record (landlord only)',
+        fileUrl: 'https://example.com/docs/sunset-ownership-deed.pdf',
+        fileSize: 512000,
+        mimeType: 'application/pdf',
+        propertyId: property1._id,
+        uploadedBy: landlord._id,
+        visibleTo: ['landlord'],
+        tags: ['ownership', 'private'],
+      },
+    ]);
 
     console.log('Database seeded successfully!');
     console.log('\nTest Users:');

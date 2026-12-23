@@ -17,22 +17,34 @@ import { cn } from '@/lib/utils';
 export function TenantDashboard() {
   const { data: stats } = useQuery({
     queryKey: ['tenant-dashboard-stats'],
-    queryFn: () => api.get<TenantDashboardStats>('/tenant/dashboard'),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/dashboard');
+      return res?.data ? { ...res, ...res.data } : res;
+    },
   });
 
   const { data: upcomingPayments } = useQuery({
     queryKey: ['tenant-upcoming-payments'],
-    queryFn: () => api.get<RentRecord[]>('/tenant/rent/upcoming', { params: { limit: 3 } }),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/rent/upcoming', { params: { limit: 3 } });
+      return (Array.isArray(res) ? res : res?.data || []) as RentRecord[];
+    },
   });
 
   const { data: recentDocuments } = useQuery({
     queryKey: ['tenant-recent-documents'],
-    queryFn: () => api.get<Document[]>('/tenant/documents', { params: { limit: 3, sort: '-createdAt' } }),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/documents', { params: { limit: 3, sort: '-createdAt' } });
+      return (Array.isArray(res) ? res : res?.data || []) as Document[];
+    },
   });
 
   const { data: tenancy } = useQuery({
     queryKey: ['tenant-current-tenancy'],
-    queryFn: () => api.get('/tenant/tenancy/current'),
+    queryFn: async () => {
+      const res = await api.get<any>('/tenant/tenancy/current');
+      return res && 'data' in res ? res.data : res;
+    },
   });
 
   if (!stats) return <DashboardSkeleton />;
@@ -112,7 +124,7 @@ export function TenantDashboard() {
               View All <ChevronRight className="w-4 h-4" />
             </a>
           </div>
-          {upcomingPayments?.length === 0 ? (
+          {!upcomingPayments?.length ? (
             <div className="text-center py-8 text-secondary-text">
               <CreditCard className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No upcoming payments</p>
@@ -134,7 +146,7 @@ export function TenantDashboard() {
               View All <ChevronRight className="w-4 h-4" />
             </a>
           </div>
-          {recentDocuments?.length === 0 ? (
+          {!recentDocuments?.length ? (
             <div className="text-center py-8 text-secondary-text">
               <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No documents yet</p>
@@ -194,13 +206,13 @@ function PaymentRow({ payment }: { payment: RentRecord }) {
   const isDueSoon = daysUntilDue <= 7 && daysUntilDue >= 0;
 
   let statusColor = 'text-success';
-  let statusIcon = CheckCircle;
+  let StatusIcon = CheckCircle;
   if (isOverdue) {
     statusColor = 'text-danger';
-    statusIcon = AlertCircle;
+    StatusIcon = AlertCircle;
   } else if (isDueSoon) {
     statusColor = 'text-warning';
-    statusIcon = Calendar;
+    StatusIcon = Calendar;
   }
 
   return (
@@ -214,7 +226,7 @@ function PaymentRow({ payment }: { payment: RentRecord }) {
       </div>
       <div className="text-right">
         <p className="font-semibold text-primary-text">{formatCurrency(payment.amount)}</p>
-        <p className={cn('text-xs', statusColor)}><statusIcon className="w-3 h-3 inline" /> {isOverdue ? 'Overdue' : isDueSoon ? `${daysUntilDue} days left` : 'Upcoming'}</p>
+        <p className={cn('text-xs', statusColor)}><StatusIcon className="w-3 h-3 inline" /> {isOverdue ? 'Overdue' : isDueSoon ? `${daysUntilDue} days left` : 'Upcoming'}</p>
       </div>
     </div>
   );

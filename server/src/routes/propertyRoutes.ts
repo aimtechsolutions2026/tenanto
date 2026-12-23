@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import {
   getProperties,
   getProperty,
+  getPropertyUnits,
   createProperty,
   updateProperty,
   deleteProperty,
@@ -17,9 +18,10 @@ const router = Router();
 
 const propertyQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
+  limit: z.coerce.number().min(1).max(100).default(50),
   search: z.string().optional(),
   propertyType: z.enum(['apartment', 'house', 'commercial', 'land', 'other']).optional(),
+  status: z.enum(['all', 'active', 'archived']).optional(),
   city: z.string().optional(),
   state: z.string().optional(),
   isActive: z.coerce.boolean().optional(),
@@ -60,6 +62,7 @@ router.use(protect);
 // Public routes for landlords
 router.get('/', validateQuery(propertyQuerySchema), asyncHandler(getProperties));
 router.get('/:id/stats', validateParams(propertyIdSchema), asyncHandler(getPropertyStats));
+router.get('/:id/units', validateParams(propertyIdSchema), asyncHandler(getPropertyUnits));
 router.get('/:id', validateParams(propertyIdSchema), asyncHandler(getProperty));
 router.post('/', validateBody(createPropertySchema), asyncHandler(createProperty));
 router.patch('/:id', validateParams(propertyIdSchema), validateBody(updatePropertySchema), asyncHandler(updateProperty));
