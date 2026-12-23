@@ -59,8 +59,8 @@ if (config.nodeEnv === 'development') {
   app.use(morgan('dev'));
 }
 
-// Health check endpoint (no auth required)
-app.get('/health', (req, res) => {
+// Health check endpoints (no auth required)
+app.get(['/health', '/api/v1/health'], (req, res) => {
   res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
