@@ -17,9 +17,18 @@ async function handleResponse<T>(response: Response): Promise<T> {
   const data = isJson ? await response.json() : await response.text();
 
   if (!response.ok) {
-    const message = isJson && typeof data === 'object' && data !== null && 'message' in data
-      ? (data as { message: string }).message
-      : response.statusText;
+    let message = '';
+    if (isJson && typeof data === 'object' && data !== null) {
+      const errObj = data as Record<string, unknown>;
+      message = (errObj.message || errObj.error) as string;
+    } else if (typeof data === 'string' && data.length > 0 && data.length < 200) {
+      message = data;
+    }
+
+    if (!message) {
+      message = response.statusText || `Server returned error (${response.status})`;
+    }
+
     throw new ApiError(message, response.status, data);
   }
 
