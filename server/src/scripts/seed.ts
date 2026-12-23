@@ -91,39 +91,54 @@ const seedDatabase = async () => {
     const unit1 = await Unit.create({
       propertyId: property1._id,
       unitNumber: 'A-101',
-      type: 'apartment',
+      type: '2bhk',
+      floor: 1,
+      area: 800,
       bedrooms: 2,
       bathrooms: 2,
-      carpetArea: 800,
-      buildArea: 1000,
+      furnishingStatus: 'unfurnished',
       monthlyRent: 2500,
       depositAmount: 5000,
+      amenities: [],
+      images: [],
+      status: 'vacant',
+      landlordId: landlord._id,
       isActive: true,
     });
 
     const unit2 = await Unit.create({
       propertyId: property1._id,
       unitNumber: 'A-102',
-      type: 'apartment',
+      type: '1bhk',
+      floor: 1,
+      area: 600,
       bedrooms: 1,
       bathrooms: 1,
-      carpetArea: 600,
-      buildArea: 750,
+      furnishingStatus: 'unfurnished',
       monthlyRent: 1800,
       depositAmount: 3600,
+      amenities: [],
+      images: [],
+      status: 'vacant',
+      landlordId: landlord._id,
       isActive: true,
     });
 
     const unit3 = await Unit.create({
       propertyId: property2._id,
       unitNumber: 'B-1',
-      type: 'house',
+      type: '3bhk',
+      floor: 0,
+      area: 1500,
       bedrooms: 3,
       bathrooms: 2,
-      carpetArea: 1500,
-      buildArea: 2000,
+      furnishingStatus: 'unfurnished',
       monthlyRent: 4000,
       depositAmount: 8000,
+      amenities: [],
+      images: [],
+      status: 'vacant',
+      landlordId: landlord._id,
       isActive: true,
     });
 
@@ -159,6 +174,7 @@ const seedDatabase = async () => {
     // Create rent records
     const now = new Date();
     const rentRecords: any[] = [];
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     // Alice's rent records
     for (let i = 0; i < 12; i++) {
@@ -166,6 +182,7 @@ const seedDatabase = async () => {
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
       const status = date > now ? 'pending' : date < thirtyDaysAgo ? 'overdue' : 'paid';
       const paidAmount = status === 'paid' ? 2500 : status === 'overdue' ? 0 : 2500;
+      const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
       rentRecords.push({
         propertyId: property1._id,
@@ -173,6 +190,7 @@ const seedDatabase = async () => {
         tenantId: tenant1._id,
         landlordId: landlord._id,
         tenancyId: tenancy1._id,
+        period,
         amount: 2500,
         paidAmount,
         dueDate: new Date(date.getFullYear(), date.getMonth(), 5),
@@ -188,6 +206,7 @@ const seedDatabase = async () => {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 15);
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
       const status = date > now ? 'pending' : date < thirtyDaysAgo ? 'overdue' : 'paid';
+      const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
       rentRecords.push({
         propertyId: property2._id,
@@ -195,6 +214,7 @@ const seedDatabase = async () => {
         tenantId: tenant2._id,
         landlordId: landlord._id,
         tenancyId: tenancy2._id,
+        period,
         amount: 4000,
         paidAmount: status === 'paid' ? 4000 : 0,
         dueDate: new Date(date.getFullYear(), date.getMonth(), 15),

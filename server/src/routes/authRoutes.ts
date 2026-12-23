@@ -78,6 +78,7 @@ const updatePreferencesSchema = z.object({
 
 // Public routes
 router.post('/register', validateBody(registerSchema), register);
+router.post('/landlord/register', validateBody(registerSchema), register);
 router.post('/login', validateBody(loginSchema), login);
 router.post('/refresh', validateBody(refreshSchema), refresh);
 router.post('/logout', logout);

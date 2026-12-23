@@ -21,6 +21,15 @@ const loginSchema = z.object({
   identifier: z.string().min(1, 'Email or mobile is required'),
   password: z.string().min(1, 'Password is required'),
   role: z.enum(['landlord', 'tenant']),
+}).refine(data => data.identifier, {
+  message: 'Email or mobile is required',
+  path: ['identifier'],
+});
+
+// Transform emailOrMobile to identifier for frontend compatibility
+const transformLoginBody = (body: any) => ({
+  ...body,
+  identifier: body.emailOrMobile || body.identifier,
 });
 
 const refreshSchema = z.object({
@@ -110,7 +119,9 @@ export const register = async (req: AuthRequest, res: Response): Promise<void> =
 };
 
 export const login = async (req: AuthRequest, res: Response): Promise<void> => {
-  const data = loginSchema.parse(req.body);
+  // Transform frontend's emailOrMobile to identifier
+  const transformedBody = transformLoginBody(req.body);
+  const data = loginSchema.parse(transformedBody);
 
   // Find user by email or mobile
   const isEmail = data.identifier.includes('@');
