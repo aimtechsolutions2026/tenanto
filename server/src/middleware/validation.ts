@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodSchema, ZodError, ZodTypeAny } from 'zod';
-import { AppError } from '../utils/AppError';
+import { AppError } from '../utils/AppError.js';
 
 type ValidationTarget = 'body' | 'query' | 'params';
 
