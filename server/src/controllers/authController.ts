@@ -1,9 +1,9 @@
 import { Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { User, IUser } from '../models/User';
-import { config } from '../config';
-import { AuthRequest } from '../middleware/auth';
-import { AppError } from '../utils/AppError';
+import { User, IUser } from '../models/User.js';
+import { config } from '../config/index.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { AppError } from '../utils/AppError.js';
 import { z } from 'zod';
 
 const registerSchema = z.object({

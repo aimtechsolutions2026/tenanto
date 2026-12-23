@@ -7,9 +7,9 @@ import {
   createUnit,
   updateUnit,
   deleteUnit,
-} from '../controllers/unitController';
-import { protect } from '../middleware/auth';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation';
+} from '../controllers/unitController.js';
+import { protect } from '../middleware/auth.js';
+import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
 
 const router = Router();
 

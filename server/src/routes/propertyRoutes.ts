@@ -8,9 +8,9 @@ import {
   updateProperty,
   deleteProperty,
   getPropertyStats,
-} from '../controllers/propertyController';
-import { protect } from '../middleware/auth';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation';
+} from '../controllers/propertyController.js';
+import { protect } from '../middleware/auth.js';
+import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
 
 const router = Router();
 

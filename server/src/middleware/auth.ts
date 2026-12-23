@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { config } from '../config';
-import { User, IUser } from '../models/User';
+import { config } from '../config/index.js';
+import { User, IUser } from '../models/User.js';
 
 interface MulterFile {
   fieldname: string;

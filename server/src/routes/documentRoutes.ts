@@ -11,9 +11,9 @@ import {
   getDocumentsByContext,
   getDocumentsForTenant,
   generateRentReceipt,
-} from '../controllers/documentController';
-import { protect } from '../middleware/auth';
-import { validateQuery, validateBody, validateParams } from '../middleware/validation';
+} from '../controllers/documentController.js';
+import { protect } from '../middleware/auth.js';
+import { validateQuery, validateBody, validateParams } from '../middleware/validation.js';
 
 const router = Router();
 

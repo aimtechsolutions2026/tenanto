@@ -1,12 +1,12 @@
 import { Response } from 'express';
-import { User } from '../models/User';
-import { Property } from '../models/Property';
-import { Unit } from '../models/Unit';
-import { Tenancy } from '../models/Tenancy';
-import { RentRecord } from '../models/RentRecord';
-import { DocumentModel } from '../models/Document';
-import { AuthRequest } from '../middleware/auth';
-import { NotFoundError, AppError } from '../utils/AppError';
+import { User } from '../models/User.js';
+import { Property } from '../models/Property.js';
+import { Unit } from '../models/Unit.js';
+import { Tenancy } from '../models/Tenancy.js';
+import { RentRecord } from '../models/RentRecord.js';
+import { DocumentModel } from '../models/Document.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { NotFoundError, AppError } from '../utils/AppError.js';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 

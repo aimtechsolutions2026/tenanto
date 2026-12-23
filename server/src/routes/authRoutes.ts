@@ -9,9 +9,9 @@ import {
   updateProfile,
   updatePassword,
   updatePreferences,
-} from '../controllers/authController';
-import { protect } from '../middleware/auth';
-import { validate, validateQuery, validateBody } from '../middleware/validation';
+} from '../controllers/authController.js';
+import { protect } from '../middleware/auth.js';
+import { validate, validateQuery, validateBody } from '../middleware/validation.js';
 
 const router = Router();
 

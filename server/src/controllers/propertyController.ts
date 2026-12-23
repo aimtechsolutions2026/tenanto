@@ -1,8 +1,8 @@
 import { Response } from 'express';
-import { Property, IProperty } from '../models/Property';
-import { Unit } from '../models/Unit';
-import { AuthRequest } from '../middleware/auth';
-import { AppError, NotFoundError } from '../utils/AppError';
+import { Property, IProperty } from '../models/Property.js';
+import { Unit } from '../models/Unit.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { AppError, NotFoundError } from '../utils/AppError.js';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 

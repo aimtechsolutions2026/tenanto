@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
-import connectDB from './utils/db';
-import app from './app';
+import connectDB from './utils/db.js';
+import app from './app.js';
 
 // Load environment variables
 dotenv.config();

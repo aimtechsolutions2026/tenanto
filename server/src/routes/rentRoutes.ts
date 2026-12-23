@@ -10,9 +10,9 @@ import {
   getUpcomingPayments,
   getOverduePayments,
   markOverduePayments,
-} from '../controllers/rentController';
-import { protect } from '../middleware/auth';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation';
+} from '../controllers/rentController.js';
+import { protect } from '../middleware/auth.js';
+import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
 
 const router = Router();
 

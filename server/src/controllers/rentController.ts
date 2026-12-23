@@ -1,10 +1,10 @@
 import { Response } from 'express';
-import { RentRecord } from '../models/RentRecord';
-import { Tenancy } from '../models/Tenancy';
-import { Unit } from '../models/Unit';
-import { Property } from '../models/Property';
-import { AuthRequest } from '../middleware/auth';
-import { AppError, NotFoundError } from '../utils/AppError';
+import { RentRecord } from '../models/RentRecord.js';
+import { Tenancy } from '../models/Tenancy.js';
+import { Unit } from '../models/Unit.js';
+import { Property } from '../models/Property.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { AppError, NotFoundError } from '../utils/AppError.js';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 

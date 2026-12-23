@@ -1,9 +1,9 @@
 import { Response } from 'express';
-import { Unit, IUnit } from '../models/Unit';
-import { Property } from '../models/Property';
-import { Tenancy } from '../models/Tenancy';
-import { AuthRequest } from '../middleware/auth';
-import { AppError, NotFoundError } from '../utils/AppError';
+import { Unit, IUnit } from '../models/Unit.js';
+import { Property } from '../models/Property.js';
+import { Tenancy } from '../models/Tenancy.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { AppError, NotFoundError } from '../utils/AppError.js';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 

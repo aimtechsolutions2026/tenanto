@@ -1,9 +1,9 @@
 import { Response } from 'express';
-import { DocumentModel } from '../models/Document';
-import { RentRecord } from '../models/RentRecord';
-import { User } from '../models/User';
-import { AuthRequest } from '../middleware/auth';
-import { AppError, NotFoundError, ValidationError } from '../utils/AppError';
+import { DocumentModel } from '../models/Document.js';
+import { RentRecord } from '../models/RentRecord.js';
+import { User } from '../models/User.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { AppError, NotFoundError, ValidationError } from '../utils/AppError.js';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 import { v2 as cloudinary } from 'cloudinary';

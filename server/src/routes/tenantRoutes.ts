@@ -10,9 +10,9 @@ import {
   updateTenantProfile,
   updateTenantPassword,
   getTenantById,
-} from '../controllers/tenantController';
-import { protect } from '../middleware/auth';
-import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation';
+} from '../controllers/tenantController.js';
+import { protect } from '../middleware/auth.js';
+import { validate, validateQuery, validateBody, validateParams } from '../middleware/validation.js';
 
 const router = Router();
 
