@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://tenanto-api.onrender.com/api/v1/$1"
+      "destination": "https://tenanto-api-o6nv.onrender.com/api/v1/$1"
     },
     {
       "source": "/(.*)",
