@@ -1,6 +1,4 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? '/api/v1' : 'https://tenanto-api.onrender.com/api/v1');
+export const API_BASE_URL = 'https://tenanto-api-o6nv.onrender.com/api/v1';
 
 export const ROUTES = {
   // Public
