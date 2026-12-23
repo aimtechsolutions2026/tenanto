@@ -116,14 +116,13 @@ export const register = async (req: AuthRequest, res: Response): Promise<void> =
 };
 
 export const login = async (req: AuthRequest, res: Response): Promise<void> => {
-  // Transform frontend's emailOrMobile to identifier
-  const transformedBody = transformLoginBody(req.body);
-  const data = loginSchema.parse(transformedBody);
+  const data = loginSchema.parse(req.body);
 
   // Find user by email or mobile
-  const isEmail = data.identifier.includes('@');
+  const identifier = data.emailOrMobile;
+  const isEmail = identifier.includes('@');
   const user = await User.findOne(
-    isEmail ? { email: data.identifier.toLowerCase() } : { mobile: data.identifier }
+    isEmail ? { email: identifier.toLowerCase() } : { mobile: identifier }
   ).select('+password');
 
   if (!user) {
