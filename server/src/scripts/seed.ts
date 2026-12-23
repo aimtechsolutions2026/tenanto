@@ -1,11 +1,7 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { User } from '../models/User';
-import { Property } from '../models/Property';
-import { Unit } from '../models/Unit';
-import { Tenancy } from '../models/Tenancy';
-import { RentRecord } from '../models/RentRecord';
+import { User, Property, Unit, Tenancy, RentRecord } from '../models/index.js';
 
 dotenv.config();
 

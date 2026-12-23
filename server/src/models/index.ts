@@ -1,7 +1,7 @@
-export * from './User';
-export * from './Property';
-export * from './Unit';
-export * from './Tenancy';
-export * from './RentRecord';
-export { DocumentModel as Document } from './Document';
-export type { IUser } from './User';
+export * from './User.js';
+export * from './Property.js';
+export * from './Unit.js';
+export * from './Tenancy.js';
+export * from './RentRecord.js';
+export { DocumentModel as Document } from './Document.js';
+export type { IUser } from './User.js';
