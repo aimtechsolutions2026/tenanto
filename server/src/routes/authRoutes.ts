@@ -27,13 +27,9 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().email('Please provide a valid email').optional(),
-  mobile: z.string().optional(),
+  emailOrMobile: z.string().min(1, 'Email or mobile is required'),
   password: z.string().min(1, 'Password is required'),
   role: z.enum(['landlord', 'tenant']),
-}).refine(data => data.email || data.mobile, {
-  message: 'Either email or mobile is required',
-  path: ['email'],
 });
 
 const refreshSchema = z.object({

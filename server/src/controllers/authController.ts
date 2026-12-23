@@ -18,15 +18,12 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  identifier: z.string().min(1, 'Email or mobile is required'),
+  emailOrMobile: z.string().min(1, 'Email or mobile is required'),
   password: z.string().min(1, 'Password is required'),
   role: z.enum(['landlord', 'tenant']),
-}).refine(data => data.identifier, {
-  message: 'Email or mobile is required',
-  path: ['identifier'],
 });
 
-// Transform emailOrMobile to identifier for frontend compatibility
+// Transform frontend's emailOrMobile to identifier for backend logic
 const transformLoginBody = (body: any) => ({
   ...body,
   identifier: body.emailOrMobile || body.identifier,
