@@ -86,14 +86,14 @@ export function LoginPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label htmlFor="emailOrMobile" className="label">
-                  {selectedRole === 'landlord' ? 'Email or Mobile' : 'Mobile Number'}
+                  Email or Mobile
                 </label>
                 <input
                   {...register('emailOrMobile')}
                   id="emailOrMobile"
-                  type={selectedRole === 'landlord' ? 'email' : 'tel'}
-                  autoComplete={selectedRole === 'landlord' ? 'email' : 'tel'}
-                  placeholder={selectedRole === 'landlord' ? 'Enter email or mobile' : 'Enter mobile number'}
+                  type="text"
+                  autoComplete="username"
+                  placeholder="Enter email or mobile"
                   className={cn('input', errors.emailOrMobile && 'input-error')}
                   disabled={isSubmitting}
                 />
