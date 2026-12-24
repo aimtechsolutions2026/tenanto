@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import connectDB from './utils/db.js';
 import app from './app.js';
+import { startKeepAlive } from './utils/keepAlive.js';
 
 // Load environment variables
 dotenv.config();
@@ -12,6 +13,13 @@ const startServer = async (): Promise<void> => {
 
   const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+  });
+
+  const keepAliveTimer = startKeepAlive();
+  server.on('close', () => {
+    if (keepAliveTimer) {
+      clearInterval(keepAliveTimer);
+    }
   });
 
   // Handle unhandled promise rejections

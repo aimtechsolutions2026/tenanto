@@ -22,4 +22,11 @@ export const config = {
     apiKey: process.env.CLOUDINARY_API_KEY,
     apiSecret: process.env.CLOUDINARY_API_SECRET,
   },
+  keepAlive: {
+    enabled:
+      process.env.KEEP_ALIVE_ENABLED !== 'false' &&
+      (process.env.KEEP_ALIVE_ENABLED === 'true' || (process.env.NODE_ENV || 'development') === 'production'),
+    url: process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '',
+    intervalMinutes: Number.parseInt(process.env.KEEP_ALIVE_INTERVAL_MINUTES || '14', 10) || 14,
+  },
 };

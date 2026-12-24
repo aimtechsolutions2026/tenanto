@@ -15,6 +15,7 @@ import {
   Building2,
   ChevronRight,
   ExternalLink,
+  FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
